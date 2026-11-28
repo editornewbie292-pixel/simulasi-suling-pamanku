@@ -52,6 +52,8 @@ Momen yang bagus memaksa keempatnya terjadi. Lucu saja tidak cukup kalau penonto
 
 Polanya sama: **harapan vs kenyataan**. Makin jauh jaraknya, makin kuat.
 Untuk Windah, prioritaskan dua pola sesumbar karena paling cocok dengan karakternya.
+Pola mana yang sedang **naik** di #windahGTAVI berubah tiap minggu: lihat `../riset/` (file terbaru, bagian
+"Bobot tren"), dan tambahkan bobotnya ke skor §7.
 
 ---
 
