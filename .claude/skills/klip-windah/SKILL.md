@@ -82,6 +82,9 @@ pengguna bisa minta revisi. Tetap tanya HANYA bila buntu (tidak ada gameplay GTA
 **WAJIB baca `prompt/prinsip-momen-fyp.md` sebelum memilih momen (cari-momen) dan sebelum menyusun `buang`**:
 pilih dari layar + reaksi (bukan transkrip), mulai dari persiapan, simpan pembuktian, klip punchline 10-30 dtk vs
 klip misi 1-3 menit, skor kandidat 7 kolom (§7), dan lima tes sebelum render (§8).
+**Tren terbaru**: baca file terbaru di `riset/` (sekarang `riset/tren-windahGTAVI-2026-11-28.md`, riset vidIQ
+TikTok + Shorts): tambahkan "Bobot tren" di file itu ke skor kandidat dan sebutkan pola tren di daftar. Data lewat
+~1 minggu = jalankan "Cara riset ulang" di file itu (vidIQ ±15 kredit; tanyakan dulu ke pengguna karena memakai kredit).
 Untuk live/VOD Windah utuh (berjam-jam) tanpa menit yang disebut. Unduhannya ringan: audio kualitas rendah,
 subtitle otomatis `id`, chat replay (live 5 jam ~ 10-30 menit unduh, jalankan di background), info JSON (heatmap).
 Hasil di `hasil-klip/cari-<id>/`: `kandidat.json` + `timeline.txt`.
