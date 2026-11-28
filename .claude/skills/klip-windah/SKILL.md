@@ -34,11 +34,24 @@ Butuh `uv` dan `ffmpeg`. Pertama kali, uv memasang paket Python sendiri; transkr
    mengirim data baru, selalu dengan tanggal. Contoh: 18 Nov 2026 Windah **#1 dunia** peak viewers GTA VI
    (392.505), di atas IShowSpeed (371.840). Selalu sebut tanggal datanya bila dipakai di video.
 
-## Mode otomatis: pengguna hanya mengirim LINK (permintaan pengguna 26 Nov 2026)
-Bila pesan pengguna berisi link (Google Drive / YouTube) tanpa instruksi lain, kerjakan SENDIRI sampai jadi:
+## Link YouTube saja = CARI MOMEN SAJA (permintaan pengguna 29 Nov 2026, mengalahkan mode otomatis di bawah)
+Bila pesan pengguna hanya berisi link YouTube (live/VOD/video pendek) tanpa instruksi lain:
+1. `bash SKILL/scripts/cari-momen URL` (jalankan di background; live 5 jam ±10-30 menit, ±300 MB internet laptop).
+   Folder `hasil-klip/cari-<id>/` yang sudah ada dipakai ulang, jangan unduh dua kali.
+2. Nilai kandidat sesuai "Cari momen di live panjang": `prompt/prinsip-momen-fyp.md` (skor 7 kolom + lima tes) +
+   "Bobot tren" dari file terbaru di `riset/`. Riset lewat ~1 minggu = TANYA dulu sebelum riset ulang vidIQ.
+3. Kirim `hasil-klip/cari-<id>/daftar_klip.md` (SendUserFile) + ringkasan tabel di pesan: waktu "jam 3 menit 26
+   detik 40", kategori/pola tren, skor, alasan, ⚠️ bila sensitif.
+4. **BERHENTI dan tunggu pengguna memilih nomor.** Jangan unduh bagian video, edit, atau render sebelum itu
+   (berlaku juga untuk video pendek dan link ber-timestamp). Setelah pengguna memilih: ajukan pertanyaan edit
+   bernomor, lalu ikuti "Alur klip dari live panjang".
+
+## Mode otomatis: pengguna mengirim file/link Drive rekaman (permintaan pengguna 26 Nov 2026)
+Bila pesan pengguna berisi link Google Drive / rekaman tanpa instruksi lain, kerjakan SENDIRI sampai jadi:
 cari momen menarik -> potong -> edit sesuai gaya skill ini -> kirim. **Jangan tanya apa pun sebelum render**
 (langkah 3 "Tanya pengguna" dilewati); semua pilihan diputuskan Claude lalu disebutkan di ringkasan agar
 pengguna bisa minta revisi. Tetap tanya HANYA bila buntu (tidak ada gameplay GTA VI/Windah, file rusak).
+Untuk link YouTube saja, pakai bagian "Link YouTube saja" di atas.
 
 1. **Ambil**: `bash SKILL/scripts/ambil-link URL` (cetak path file hasil unduhan; folder Drive = semua video).
    - Drive: file/folder harus dibagikan "Siapa saja yang memiliki link". Gagal HTML = minta pengguna ubah akses.
