@@ -323,10 +323,15 @@ def bungkus(teks, f, size, maxw):
     return baris
 
 
-def gambar_judul_putih(teks, path, size=60, pad_x=44, pad_y=26):
+def gambar_judul_putih(teks, path, size=60, pad_x=44, pad_y=26, baris_kosong=2):
     """Panel judul putih selebar layar di atas gambar kotak (permintaan pengguna 27 Nov 2026):
-    latar putih polos, teks hitam Anton rata tengah, maks 3 baris, emoji boleh."""
+    latar putih polos, teks hitam Anton rata tengah, maks 3 baris, emoji boleh.
+    Teks kosong = panel putih polos setinggi `baris_kosong` baris (pengguna 29 Nov 2026: judul diisi sendiri)."""
     teks = teks.strip()
+    if not teks:
+        tinggi = even(2 * pad_y + int(size * 1.18) * baris_kosong)
+        Image.new("RGBA", (W, tinggi), (255, 255, 255, 255)).save(path)
+        return W, tinggi
     while True:
         f = font(FONT_JUDUL, size, bold=False)
         baris = bungkus(teks, f, size, W - 2 * pad_x)
@@ -668,6 +673,12 @@ def bangun(rencana, tmp, pratinjau=None):
                      f"eq=brightness=0.28:enable='{antara([(a, a + 0.07) for a in impact])}'[b3]")
             cur = "b3"
             sfx += [("boom", a, 0.9) for a in impact]
+        # flash putih di sambungan (gaya referensi "misteri utuh"): putih penuh lalu memudar 0,3 dtk, tanpa SFX
+        flash = rencana.get("flash", [])
+        if flash:
+            ex = "+".join(f"if(between(t,{a:.3f},{a + 0.3:.3f}),(1-(t-{a:.3f})/0.3),0)" for a in flash)
+            f.append(f"[{cur}]eq=brightness='min(1,{ex})':eval=frame[bfx]")
+            cur = "bfx"
         # speed lines
         for jenis in ("tipis", "tebal"):
             segs = [(s[0], s[1]) for s in rencana.get("speedlines", []) if (s[2] if len(s) > 2 else "tipis") == jenis]
@@ -716,9 +727,10 @@ def bangun(rencana, tmp, pratinjau=None):
         cur = "bj"
 
     # judul putih statis tepat di atas gambar kotak (sepanjang klip, bukan di endcard)
-    if rencana.get("judul_putih") and fmt != "tiktok":
+    if rencana.get("judul_putih") is not None and fmt != "tiktok":
         pw_, ph_ = gambar_judul_putih(rencana["judul_putih"], tmp / "judul_putih.png",
-                                      int(rencana.get("judul_putih_ukuran", 60)))
+                                      int(rencana.get("judul_putih_ukuran", 60)),
+                                      baris_kosong=int(rencana.get("judul_putih_baris", 2)))
         py_ = even(max(SAFE_ATAS, konten_y - ph_))
         i = tambah("-loop", "1", "-framerate", str(FPS), "-t", f"{dur:.3f}", "-i", tmp / "judul_putih.png")
         f.append(f"[{i}:v]format=rgba[jpt]")
@@ -862,7 +874,7 @@ def render(rencana_path, pratinjau=False):
             bagian.append(buat_hook(rencana, tmp))
         utama = tmp / "utama.mp4"
         run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(f),
-             "-map", "[vout]", *amap, "-r", FPS, "-c:v", "libx264", "-preset", "medium", "-crf", "17",
+             "-map", "[vout]", *amap, "-r", FPS, "-c:v", "libx264", "-preset", "veryfast", "-crf", "16",
              "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-movflags", "+faststart", utama])
         bagian.append(utama)
         if rencana.get("musik"):
@@ -879,6 +891,13 @@ def render(rencana_path, pratinjau=False):
     run(["ffmpeg", "-v", "error", "-y", "-i", out, "-c:v", "libx264", "-preset", "slow", "-crf", "21",
          "-maxrate", "4500k", "-bufsize", "9000k", "-profile:v", "high", "-level", "4.1", "-pix_fmt", "yuv420p",
          "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-movflags", "+faststart", up], quiet=True)
+    # batas kirim Remote Control (HP) 30 MiB: kecilkan bila perlu (pengguna 29 Nov 2026)
+    crf = 21
+    while up.stat().st_size > 29 * 1048576 and crf < 29:
+        crf += 2
+        run(["ffmpeg", "-v", "error", "-y", "-i", out, "-c:v", "libx264", "-preset", "slow", "-crf", str(crf),
+             "-maxrate", "4000k", "-bufsize", "8000k", "-profile:v", "high", "-level", "4.1", "-pix_fmt", "yuv420p",
+             "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-movflags", "+faststart", up], quiet=True)
     print(f"Siap upload: {up} ({up.stat().st_size / 1048576:.0f} MB)")
     total = sum(probe(b)["durasi"] for b in [out])
     print(f"Selesai: {out} (klip {dur:.1f} dtk, total {total:.1f} dtk"
@@ -927,7 +946,7 @@ def sambung(bagian, out, tmp):
         lab += f"[v{i}][a{i}]"
     fc.append(f"{lab}concat=n={len(bagian)}:v=1:a=1[v][a]")
     run(["ffmpeg", "-v", "error", "-y", *args, "-filter_complex", ";".join(fc),
-         "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "medium", "-crf", "17",
+         "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "16",
          "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out])
 
 

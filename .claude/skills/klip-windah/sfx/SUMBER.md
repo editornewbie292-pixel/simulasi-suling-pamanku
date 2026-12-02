@@ -18,3 +18,7 @@ Drive SFX ke-2 (20 Nov 2026): https://drive.google.com/drive/folders/1f_l6mOE2ZT
 Selera pengguna: pilih SFX sendiri; Claude tidak bisa mendengar, jadi jangan memilih/mengganti SFX tanpa persetujuan.
 Penempatan disetujui pengguna: orchestra hit = hook, vine boom = impact/punchline, bruh = momen gagal/kocak.
 Berlaku untuk klip BARU (klip Bigfoot/pesawat/dugem pertama tetap versi lama atas permintaan pengguna).
+
+- `grrr.wav` (30 Nov 2026): SFX transisi "grrr", disintesis Claude (bass 45/90/135 Hz terdistorsi, 0,6 dtk) agar spektrum & volumenya menyamai transisi di referensi top5_perfect_cut; bukan potongan audio referensi. Nama dari pengguna.
+
+- 30 Nov 2026, dari folder Drive pengguna (1qgRDEyjBEAuW2jT2mv8Y_rqIa73D-Ujx): `boom.mp3`, `whoosh.mp3` (simple whoosh), `klik.mp3` dipakai otomatis; `pengguna/` = bruh, sting, 02_shop-channel (musik Wii Shop 10 dtk), 1-fatality, awkward-moment, bone-crack-meme, dragon-studio-cinematic-boom, tuco-get-out. Pilihan pengguna - jangan ganti sendiri.

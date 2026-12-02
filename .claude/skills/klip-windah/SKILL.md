@@ -9,6 +9,7 @@ Rekaman layar masuk, editan siap posting keluar. `SKILL` = folder file ini. Peri
 
 ```bash
 bash SKILL/scripts/cari-momen URL [FOLDER] [--top 15]     # pindai SELURUH live/VOD -> kandidat momen (lihat "Cari momen di live panjang")
+bash SKILL/scripts/pantau-live [URL] [FOLDER] [--interval 10] [--tunggu]  # live SEDANG berjalan: rekam audio+chat, kandidat tiap N menit (lihat "Pantau live realtime")
 bash SKILL/scripts/ambil-link URL [FOLDER] [MULAI-SELESAI] # unduh link YouTube (yt-dlp) / Google Drive (lihat Mode otomatis)
 python -I SKILL/scripts/kata_waktu.py LIVE.vtt MULAI SELESAI # waktu PER KATA (subtitle YouTube) -> titik potong rapi
 bash SKILL/scripts/klip-windah analisis VIDEO --transkrip   # info, lembar frame bergrid, usulan cam, puncak suara, transkrip
@@ -41,10 +42,73 @@ Bila pesan pengguna hanya berisi link YouTube (live/VOD/video pendek) tanpa inst
 2. Nilai kandidat sesuai "Cari momen di live panjang": `prompt/prinsip-momen-fyp.md` (skor 7 kolom + lima tes) +
    "Bobot tren" dari file terbaru di `riset/`. Riset lewat ~1 minggu = TANYA dulu sebelum riset ulang vidIQ.
 3. Kirim `hasil-klip/cari-<id>/daftar_klip.md` (SendUserFile) + ringkasan tabel di pesan: waktu "jam 3 menit 26
-   detik 40", kategori/pola tren, skor, alasan, ⚠️ bila sensitif.
+   detik 40", pola riset (lihat "Momen dipilih dari pola riset terbaru"), skor, alasan, ⚠️ bila sensitif.
 4. **BERHENTI dan tunggu pengguna memilih nomor.** Jangan unduh bagian video, edit, atau render sebelum itu
    (berlaku juga untuk video pendek dan link ber-timestamp). Setelah pengguna memilih: ajukan pertanyaan edit
    bernomor, lalu ikuti "Alur klip dari live panjang".
+
+## Momen dipilih dari pola riset terbaru (pengguna 1 Des 2026, menggantikan koleksi Kikir/Hihu Core)
+Koleksi Kikir Core dan Hihu Core DIHAPUS (file lama diarsipkan di `hasil-klip/_arsip/`): jangan cari, tandai, atau
+simpan momen kikir/hihu sebagai kategori sendiri lagi. Kategori momen = pola di tabel "Ringkasan" dan "Bobot tren"
+file riset terbaru (`riset/tren-windahGTAVI-<tanggal>.md`, sekarang `2026-12-01`).
+1. Untuk setiap pola (bobot +2 dulu, lalu +1), cari momen yang cocok di `kandidat.json` dan `timeline.txt`.
+   Di `daftar_klip.md` kelompokkan kandidat PER POLA (pola +2 paling atas), sebut nama pola + bukti trennya.
+2. Pola yang sedang naik tapi tidak ada di live itu: tulis "tidak ada" - jangan dipaksakan.
+3. Bentuk klip mengikuti format pemenang di file riset (1 Des: klip misi 2-3 menit untuk trik/teknik berhasil absurd;
+   punchline 10-45 dtk; seri berulang seperti "review mandi").
+4. Momen yang dulu masuk kikir/hihu tetap boleh jadi kandidat BIASA bila cocok dengan pola riset (kena tipu bocil =
+   "Windah vs bocil/viewer"; ngotot soal receh = "sesumbar → gagal"), dan dinilai dengan skor biasa.
+5. Riset lewat ~1 minggu: TANYA dulu sebelum riset ulang (memakai kredit vidIQ).
+
+## Aturan kurasi momen (pelajaran dari pengguna 1-2 Des 2026 - berlaku juga di sesi cloud)
+- **Viral = klip WINDAH > 50K views.** Pola tren hanya dapat bobot positif bila ada bukti > 50K yang sudah dicek benar
+  Windah (judul/deskripsi/thumbnail) - banyak video menempel #windahbasudara tanpa isi Windah.
+- **Reaksi Windah penentu.** Klip > 50K = satu momen dengan reaksi besar (teriak, nyanyi, ngakak, panik, ngeles keras).
+  Kompilasi kejadian kecil + wajah datar = < 50K (contoh pengguna). Bobot pola hanya berlaku bila Windah bereaksi.
+  Penanda cepat: % chat ketawa (wk/kocak/ngakak/😂) 40 dtk setelah momen; momen yang lolos 2 Des: 17-21%.
+- **Tidak sesuai kriteria = BUANG**, jangan ditambal konteks. Penonton harus paham dalam 1-2 dtk tanpa penjelasan
+  (contoh dibuang: "mekanik" yang ternyata rekan setim di misi; mobil nyelonong tanpa jelas).
+- **Kata kasar boleh tetap di klip.**
+- **Cek gambar sebelum memastikan momen** (unduh 360p: `yt-dlp -f "best[height<=360]" --download-sections`):
+  waktu subtitle bisa meleset beberapa detik dari kejadian, dan kalimat terbaik bisa jatuh di layar gelap/loading -
+  bila begitu, pasang audionya di atas gambar kejadian beberapa detik sebelumnya (buat file video+audio terpisah
+  dengan `ffmpeg -ss A -i f -ss B -i f -map 0:v -map 1:a`, lalu masukkan ke `gabung_bagian.py`).
+- **Sebut live pakai nomor episode** dari judul ("GTA 6 GAMEPLAY #16"), bukan tanggal. Windah memakai #15 dua kali:
+  bedakan dengan kata kunci judul ("#15 gym" FqsOxDalo6U, "#15 marahan" 1WWDTsOVT1g). Lainnya: #12 WnVFoAGVftc,
+  #14 QZQAyvjYiJc, #16 R8qAK6u_o9Y, #13 Qi_ySF2S3ms, #11 5m-Xi8lgvWY, #10 wJVeWiqMJ-M, #9 zYTPbx83wCQ, #8 z6sBvvg_004,
+  #7 MWQtXTTAgeM, #6 u_Lb6sh9N0M, #5 lF_QYSm2T-Q, #4 03qhcshfeMY, #3 B2Bon2X1jPQ, #2 QSPPyA1736U, #1 45r3OyaxvFE.
+- **Ragu soal maksud/selera = tanya dulu** (pertanyaan bernomor a/b/c), jangan langsung edit.
+
+### Tema yang diminta pengguna
+- **"Florida Man"**: kelakuan absurd warga Vice City dari live Windah (tema isi, bukan format sinematik). Gaya kita
+  biasa, cam Windah kecil + suara asli, TANPA musik (pengguna menambah lagu sendiri di TikTok).
+- **"STRIMER TAKUT DOLAR KUNING😹"** (> 50K): Windah panik/akal-akalan menghindari dolar kuning (nyanyi keras
+  menimpa lagu, ganti nama benda sus, sensor adegan). Penanda: chat replay ramai "dolar kuning".
+- **"NPC KALO WINDAH YANG MAIN"**: HANYA kejadian unscripted - NPC/hewan/kendaraan NPC seolah tahu Windah yang main lalu
+  sengaja nabrak, nyeruduk, ngalangin, mencelakai. BUKAN misi, quest, random event, atau cutscene. Harus: langsung
+  paham tanpa konteks, reaksi Windah spontan ("ditabrak gua!", "dendam gua main!"), chat ramai ketawa, kejadian
+  terlihat jelas. Hasil yang disetujui (2 Des): babi nyeruduk (#15 marahan 4:03), Lucia jogging ditabrak mobil
+  (#12 2:43), dicelakain NPC balapan (#12 1:13), monster truck "dendam gua main" (#15 gym 4:03) - 34 dtk, kotak 5:4,
+  judul putih "NPC KALO WINDAH YANG MAIN".
+
+## Transisi "grrr" (nama dari pengguna, 30 Nov 2026)
+Bila pengguna minta transisi **"grrr"** (atau "transisi hitam core"): layar hitam polos 28 frame (0,933 dtk) setelah
+SETIAP momen, termasuk yang terakhir sebelum endcard, potong keras tanpa fade + SFX `sfx/grrr.wav` (bass 45 Hz,
+0,6 dtk, -13 dB RMS, diukur dari referensi top5_perfect_cut) mulai di frame hitam pertama lalu sunyi.
+Render tiap momen terpisah (`"endcard": ""`), lalu sambung:
+`python -I SKILL/scripts/rekap_perfect_cut.py OUT.mp4 SKILL/sfx/grrr.wav m1.mp4 m2.mp4 ...` (endcard otomatis,
+`--teks-hitam "TEKS"` opsional). Pertama dipakai: video gabungan hihu (`hasil-klip/hihu-video/gabung/`).
+
+**Definisi "perfect cut" menurut pengguna (30 Nov 2026) - jangan salah lagi:** momen TIDAK TERDUGA -> reaksi
+kaget lalu lucu, dan klip dipotong TEPAT di klimaks reaksinya ("harus bener-bener gong"). Bukan sekadar
+sesumbar -> hasil, bukan kutipan lucu. Rekapan Top 6 pertama (30 Nov 2026) DITOLAK pengguna ("jelek, momennya
+kurang lucu"): 4 dari 6 momen tidak gong. Bila pengguna minta perfect cut lagi, pakai definisi ini; teknis
+rekapan yang sudah diukur (dipakai bila diminta lagi): `hasil-klip/perfect-cut/referensi/top5_perfect_cut_9x16.mp4`
+= 9:16 split cam atas 39,6% / gameplay 60,4% (`"posisi_cam": "atas"`, `"porsi_game": 0.604`,
+`"cam_box": [1596, 570, 324, 228]`), transisi hitam 28 frame (0,933 dtk) setelah SETIAP momen + SFX bass 45 Hz
+0,6 dtk; sambung dengan `scripts/rekap_perfect_cut.py` (docstring).
+Referensi "1 video per misteri" (pengguna 29 Nov 2026): `hasil-klip/perfect-cut/referensi/misteri_utuh_4x3.mp4`
+(4:3, satu misteri utuh setup -> payoff -> tag emosional, tanpa judul/efek berat, endcard motion klip).
 
 ## Mode otomatis: pengguna mengirim file/link Drive rekaman (permintaan pengguna 26 Nov 2026)
 Bila pesan pengguna berisi link Google Drive / rekaman tanpa instruksi lain, kerjakan SENDIRI sampai jadi:
@@ -95,7 +159,7 @@ Untuk link YouTube saja, pakai bagian "Link YouTube saja" di atas.
 **WAJIB baca `prompt/prinsip-momen-fyp.md` sebelum memilih momen (cari-momen) dan sebelum menyusun `buang`**:
 pilih dari layar + reaksi (bukan transkrip), mulai dari persiapan, simpan pembuktian, klip punchline 10-30 dtk vs
 klip misi 1-3 menit, skor kandidat 7 kolom (§7), dan lima tes sebelum render (§8).
-**Tren terbaru**: baca file terbaru di `riset/` (sekarang `riset/tren-windahGTAVI-2026-11-28.md`, riset vidIQ
+**Tren terbaru**: baca file terbaru di `riset/` (sekarang `riset/tren-windahGTAVI-2026-12-01.md`, riset vidIQ
 TikTok + Shorts): tambahkan "Bobot tren" di file itu ke skor kandidat dan sebutkan pola tren di daftar. Data lewat
 ~1 minggu = jalankan "Cara riset ulang" di file itu (vidIQ ±15 kredit; tanyakan dulu ke pengguna karena memakai kredit).
 Untuk live/VOD Windah utuh (berjam-jam) tanpa menit yang disebut. Unduhannya ringan: audio kualitas rendah,
@@ -126,6 +190,21 @@ Hasil di `hasil-klip/cari-<id>/`: `kandidat.json` + `timeline.txt`.
    masih `.part` sudah bisa dibaca (baris JSON terakhir terpotong dilewati) - pakai untuk daftar awal, lalu pindai
    ulang saat chat lengkap dan perbarui daftarnya. Kuota: audio ±100 MB, chat 5 jam ±185 MB, bagian video 1080p60
    ±45 MB/menit (unduhan per bagian lambat: ±2-3 menit per menit video). Semua lewat internet LAPTOP.
+
+## Pantau live realtime (`pantau-live`, pilihan pengguna 30 Nov 2026: rekam audio+chat saja)
+Untuk live yang SEDANG berlangsung (cari-momen butuh VOD/subtitle yang baru ada setelah live). Claude tidak
+menonton langsung; jedanya ±5-15 menit dari live.
+1. Jalankan di background, log ke file: `bash SKILL/scripts/pantau-live [URL] hasil-klip/live-<no>-pantau --interval 10
+   > hasil-klip/live-<no>-pantau.log 2>&1` (URL bawaan = `https://www.youtube.com/@windahbasudara/live`; `--tunggu` =
+   tunggu sampai live mulai). Minta keep-awake (`session_idle`); laptop harus menyala dan sesi terbuka.
+2. Pasang **Monitor** pada log (`tail -F ... | grep -E "LIVE|KANDIDAT|cek |Traceback|gagal|selesai"`, timeout
+   maksimal, pasang ulang tiap habis). Tiap baris `KANDIDAT BARU` membangunkan Claude.
+3. Tiap kandidat: nilai seperti "Cari momen di live panjang" (prinsip-momen-fyp, skor, ⚠️). Transkripnya dari
+   whisper `small` (90 dtk sebelum s.d. 30 dtk sesudah puncak) - tidak ada subtitle YouTube saat live. Yang layak
+   dicatat di `hasil-klip/live-<no>-pantau/daftar_klip.md`; kirim ringkas ke pengguna (jangan unduh/edit dulu).
+4. Rekaman: `audio/seg_*.ts` per 5 menit (copy, ringan), `chat/` (yt-dlp live chat), `kandidat_live.json`.
+   Waktu = sejak live mulai versi penonton (±30 dtk dari VOD): setelah VOD keluar, cocokkan dengan subtitle VOD
+   (`kata_waktu.py`) lalu `ambil-link` seperti biasa. Live selesai -> skrip cek terakhir lalu berhenti sendiri.
 
 ## Alur klip dari live panjang (dipakai dan disetujui pengguna 27 Nov 2026, live #12)
 Urutan yang berhasil: `cari-momen` -> daftar kandidat -> pengguna memilih nomor -> **ajukan pertanyaan edit**

@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# pantau-live URL [FOLDER] [--interval 10] [--tunggu]: rekam audio+chat live Windah & laporkan kandidat momen (lihat pantau_live.py)
+HERE="$(cd "$(dirname "$0")/.." && pwd)"
+URL="${1:-https://www.youtube.com/@windahbasudara/live}"; shift
+DIR="${1:-}"
+if [ -z "$DIR" ] || [[ "$DIR" == --* ]]; then
+  DIR="$HERE/../../../hasil-klip/live-$(date +%Y%m%d-%H%M)"
+else
+  shift
+fi
+export PYTHONUTF8=1 PYTHONUNBUFFERED=1
+exec uv run --quiet --project "$HERE" python -I "$HERE/scripts/pantau_live.py" "$URL" "$DIR" "$@"

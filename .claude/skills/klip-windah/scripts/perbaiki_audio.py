@@ -83,9 +83,14 @@ def main():
                 continue
             c = np.correlate(e_baru - e_baru.mean(), jnd - jnd.mean(), "valid")
             hasil.append(c.argmax() * 0.01 - awal)
-        if len(hasil) < 2 or max(hasil) - min(hasil) > 0.05:
+        # jendela yang isinya musik/hening bisa meleset sendiri (2 Des 2026: [85.7, 62.4, 19.97, 19.98]) ->
+        # pakai kelompok terbesar yang saling cocok (±0,05 dtk), asal minimal 2 jendela setuju
+        kelompok = max(([h for h in hasil if abs(h - x) <= 0.05] for x in hasil), key=len, default=[])
+        if len(kelompok) < 2:
             sys.exit(f"Selisih tidak konsisten {[round(h, 2) for h in hasil]} - selaraskan manual.")
-        off = float(np.median(hasil))
+        if len(kelompok) < len(hasil):
+            print(f"Catatan: jendela meleset diabaikan {[round(h, 2) for h in hasil if h not in kelompok]}")
+        off = float(np.median(kelompok))
         if durasi(baru, "a:0") - off < vd - 0.5:
             sys.exit(f"Audio baru juga kurang panjang (selisih {off:.2f} dtk) - coba lagi nanti.")
         cadangan = video.with_name(video.stem + "_audiopotong.mp4")
