@@ -40,6 +40,7 @@ KELAS_CHAT = {
     "gagal": ["f", "l", "rip", "ngakak mati", "💀", "kasian", "kasihan"],
     "sus": ["🤨", "sus", "sensor", "astagfirullah", "astaghfirullah", "😳"],
     "minta klip": ["clip", "klip", "jadiin short", "clipper"],
+    "hihu": ["hihu"],  # chat meledek Windah kena tipu bocil -> pola riset "Windah vs bocil/viewer"
 }
 # kata pendek yang harus cocok utuh (bukan potongan kata lain); sisanya cukup terkandung
 KATA_UTUH = {"f", "l", "gg", "lol", "lul", "rip", "sus", "pog", "goat"}
