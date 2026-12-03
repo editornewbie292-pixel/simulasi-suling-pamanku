@@ -41,9 +41,27 @@ KELAS_CHAT = {
     "sus": ["🤨", "sus", "sensor", "astagfirullah", "astaghfirullah", "😳"],
     "minta klip": ["clip", "klip", "jadiin short", "clipper"],
     "hihu": ["hihu"],  # chat meledek Windah kena tipu bocil -> pola riset "Windah vs bocil/viewer"
+    # riset 3 Des 2026: klip > 50K sering TIDAK memicu chat ketawa - chat meminta/menjilat/membongkar
+    "minta/jilat": ["mod", "moderator", "jadi mod", "aku mau jadi", "pilih aku", "notice", "jilat", "sepuh",
+                    "paling jago", "cowo ga dianggep", "cowok ga dianggep", "aku cowo", "aku cowok"],
+    "bongkar": ["google", "gogle", "nyontek", "iq", "ketenangan", "🤓", "🗿", "jenius", "sotoy", "ngeles", "padahal"],
+    "tren": ["tren", "trend", "fyp", "joget", "tiktok"],
 }
 # kata pendek yang harus cocok utuh (bukan potongan kata lain); sisanya cukup terkandung
-KATA_UTUH = {"f", "l", "gg", "lol", "lul", "rip", "sus", "pog", "goat"}
+KATA_UTUH = {"f", "l", "gg", "lol", "lul", "rip", "sus", "pog", "goat", "mod", "iq", "fyp"}
+
+# Ucapan Windah yang menandai pola riset 3 Des 2026 (persona + pengulangan + ironi). Dihitung di subtitle
+# per jendela ULANG_DTK; muncul >= ULANG_MIN kali = tanda [ULANG ...] di timeline.txt.
+PENANDA_UCAPAN = {
+    "persona": ["punya ide", "trust me", "percaya sama gua", "master plan", "one step ahead", "pertama",
+                "teori gua", "teori gila", "kalian inget", "gua tau", "gua bilang", "smooth",
+                "profesional", "mind blowing", "game sense", "rajanya", "one try", "jago", "aman aman"],
+    "vs chat": ["moderator", "cewek-cewek", "cewek cewek", "voting", "yang jawab", "sotoy", "bocil-bocil",
+                "bocil bocil", "timeout"],
+    "nyontek": ["google", "password", "kode"],
+    "tren": ["tren", "trend", "fyp", "tiktok", "viral", "ngikutin"],
+}
+ULANG_DTK, ULANG_MIN = 180, 3
 
 
 def jam(t):
@@ -203,6 +221,18 @@ def teks_antara(tr, a, b):
     return " ".join(x for s, x in tr if a <= s < b)
 
 
+def ucapan_ulang(tr, a, b):
+    """Penanda ucapan Windah yang diulang di [a, b): [(pola, frasa, jumlah)], terbanyak dulu."""
+    low = teks_antara(tr, a, b).lower()
+    hasil = []
+    for pola, daftar in PENANDA_UCAPAN.items():
+        for w in daftar:
+            n = len(re.findall(r"(?<![a-z])" + re.escape(w) + r"(?![a-z])", low))
+            if n >= ULANG_MIN:
+                hasil.append((pola, w, n))
+    return sorted(hasil, key=lambda x: -x[2])
+
+
 # ---------------------------------------------------------------- gabung
 def persentil(x):
     if x.max() <= 0:
@@ -285,12 +315,15 @@ def main():
             "konteks_mulai": jam(max(0, p - 90)), "konteks_selesai": jam(min(durasi, p + 30)),
             "transkrip_sebelum": teks_antara(tr, p - 90, p - 10),
             "transkrip_puncak": teks_antara(tr, p - 10, p + 30),
+            "ucapan_ulang": [f"{pola}: '{w}' x{n}" for pola, w, n in ucapan_ulang(tr, p - 120, p + 60)],
         })
 
     # timeline per menit untuk dibaca juri
     with (out / "timeline.txt").open("w", encoding="utf-8") as f:
         f.write(f"# {info.get('title')} | {info.get('uploader')} | {jam(durasi)}\n")
-        f.write("# Tanda: [SUARA +dB] lonjakan suara, [CHAT n: kelas] ledakan chat, [*] puncak kandidat\n")
+        f.write("# Tanda: [SUARA +dB] lonjakan suara, [CHAT n: kelas] ledakan chat, [*] puncak kandidat,\n"
+                f"#        [ULANG pola 'frasa' xN] ucapan Windah diulang >= {ULANG_MIN}x dalam {ULANG_DTK} dtk"
+                " (persona/vs chat/nyontek/tren - riset 3 Des)\n")
         for m0 in range(0, durasi, 60):
             m1 = min(durasi, m0 + 60)
             tanda = []
@@ -303,6 +336,9 @@ def main():
                     kk.update(kelas[j])
                 ks = ",".join(f"{x}:{n}" for x, n in kk.most_common(3))
                 tanda.append(f"[CHAT x{rasio[m0:m1].max():.0f} @{jam(m0 + int(rasio[m0:m1].argmax()))} {ks}]")
+            ul = ucapan_ulang(tr, m0 - (ULANG_DTK - 60) // 2, m1 + (ULANG_DTK - 60) // 2)
+            if ul:
+                tanda.append("[ULANG " + ", ".join(f"{pola} '{w}' x{n}" for pola, w, n in ul[:3]) + "]")
             if any(m0 <= p < m1 for p in dipilih):
                 tanda.append("[*]")
             f.write(f"[{jam(m0)}] {' '.join(tanda)} {teks_antara(tr, m0, m1)}\n")
