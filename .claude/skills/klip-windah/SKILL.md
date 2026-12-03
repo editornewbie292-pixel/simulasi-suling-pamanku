@@ -121,6 +121,34 @@ file riset terbaru (`riset/tren-windahGTAVI-<tanggal>.md`, sekarang `2026-12-03`
   terlihat jelas. Hasil yang disetujui (2 Des): babi nyeruduk (#15 marahan 4:03), Lucia jogging ditabrak mobil
   (#12 2:43), dicelakain NPC balapan (#12 1:13), monster truck "dendam gua main" (#15 gym 4:03) - 34 dtk, kotak 5:4,
   judul putih "NPC KALO WINDAH YANG MAIN".
+  3 Des: live #17 Lucia ditabrak truk/mobil bank (0:49:48, chat "NPC ketika Windah main" x4, ketawa 47%). BUKAN tema
+  ini: kesalahan Windah sendiri (mobil ringsek karena nyetirnya) dan gag belanja. Calon: #7 1:05:28 babi ngepet.
+  `cari_momen.py` punya kelas chat "npc" + sinyal "lonjakan ketawa" (porsi pesan ketawa/npc vs 45 dtk sebelumnya);
+  untuk tema ini saring kandidat yang chat_kelas-nya punya "npc", lalu cek gambar: pelakunya harus NPC.
+
+## Kilas balik "penghujung acara" (pengguna 3 Des 2026, dipakai di SETIAP intro pamitan live terakhir: #17, #18, ...)
+Windah di intro bilang GTA 6 sudah di penghujung acara -> klip pamitan + kilas balik kenangan #1 s.d. live sebelumnya.
+Format yang disetujui (live #17 v8, `hasil-klip/kilas-balik/kilas17.json`):
+- 4:3 polos 1440x1080 (crop rata kanan, cam asli), label kecil "GTA 6 #N" kiri atas, watermark atas tengah, endcard.
+- Video pamitan apa adanya sampai kalimat "…gua akan sangat rindu" (tetap di video pamitan). Kalimat yang tidak
+  dipakai DIPOTONG dari timeline (`buang`), bukan dibisukan (dibisukan = sunyi, ditolak).
+- Setelah "rindu": suara pamitan FADE perlahan 1,5 dtk (jangan langsung hilang), jeda ±0,65 dtk, FLASH PUTIH, lalu
+  kenangan kronologis 2-4 dtk tiap live (boleh lebih bila kalimat belum selesai), dipotong di JEDA KATA, suara asli
+  kenangan PENUH (tidak mengecil). Kalimat pamitan pilihan pengguna tetap terdengar di atasnya (`suara_tetap`).
+  Kilas balik boleh lewat akhir pamitan. Satu kenangan per live; pilih yang makhluk/kejadiannya TERLIHAT
+  (Bigfoot #3 1:03:48, Red Hulk #7 1:07:30, bayi alien #5 4:40:06, "Welcome to Vice City" #8 1:12:50, Windah terharu
+  "thank you for the memory" #10 3:07:37). Cek gambar: hindari adegan perlu sensor (Lucia topless #13 dibuang).
+- Alat: `scripts/pilih_potong.py INTI.json POTONG.json` (Whisper per kata -> titik potong aman; daftar inti #17 di
+  `hasil-klip/kilas-balik/kenangan_inti.json`), lalu `python -I scripts/kilas_balik.py KONFIG.json` (skema di
+  docstring). Live #18: unduh pamitan baru, tambah kenangan #17 (mis. strimer one try, Lucia ditabrak truk) ke
+  kenangan_inti, jalankan pilih_potong, buat kilas18.json, render. Tulis teks pamitan bernomor dulu ke pengguna
+  (pengguna memilih kalimat yang dibuang/disisakan).
+
+## Revisi harus cepat (pengguna 3 Des 2026: "kok lama banget kan cuma edit dikit")
+Skrip edit baru WAJIB menyimpan potongan yang sudah diolah di cache (kunci = parameter + waktu ubah sumber) dan
+merender gabungan SEKALI langsung ke versi upload (preset veryfast, maxrate ±2800k, < 30 MB). Contoh:
+`kilas_balik.py` - render pertama ±100 dtk, revisi kecil ±30 dtk. Jangan mengolah ulang semua bagian untuk
+mengubah satu angka; render pelan/kualitas tinggi hanya bila diminta (`--penuh`).
 
 ## Transisi "grrr" (nama dari pengguna, 30 Nov 2026)
 Bila pengguna minta transisi **"grrr"** (atau "transisi hitam core"): layar hitam polos 28 frame (0,933 dtk) setelah

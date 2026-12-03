@@ -33,6 +33,9 @@ FRAME = SR // 20    # 50 ms
 CHAT_LAG = 6        # chat bereaksi ~6 dtk setelah kejadian
 JENDELA, DASAR = 5, 45
 JARAK_KANDIDAT = 90
+# lonjakan ketawa (lihat sinyal_ketawa): kelas yang dihitung, jendela ke depan, minimal pesan ketawa
+KELAS_KETAWA = {"lucu", "npc"}
+KETAWA_DTK, KETAWA_MIN = 10, 8
 
 KELAS_CHAT = {
     "lucu": ["wkwk", "awkwk", "kwkw", "kekw", "lul", "lol", "ngakak", "kocak", "😂", "🤣", "haha"],
@@ -46,6 +49,12 @@ KELAS_CHAT = {
                     "paling jago", "cowo ga dianggep", "cowok ga dianggep", "aku cowo", "aku cowok"],
     "bongkar": ["google", "gogle", "nyontek", "iq", "ketenangan", "🤓", "🗿", "jenius", "sotoy", "ngeles", "padahal"],
     "tren": ["tren", "trend", "fyp", "joget", "tiktok"],
+    # 3 Des 2026: NPC ngerusuh unscripted (live #17 0:49:48, Lucia ditabrak truk) - chat ketawa 23% + kata ini;
+    # dulu lolos karena hanya masuk "lucu" dan Windah cuma ketawa (tidak ada di subtitle)
+    # JANGAN pakai "npc"/"caper" polos: chat #17 spam "misteri npc sadar" (permintaan) dan "bocil caper" (soal chat)
+    "npc": ["npcnya", "npc nya", "l npc", "gg npc", "npc vs", "npc ketika", "npc kalo", "npc dendam", "npc kesal",
+            "npc baper", "karma", "dendam", "ketika windah main", "ketika bang windah", "kalo windah main",
+            "kalo windah yang main", "sengaja banget", "sengaja itu", "di balas", "dibalas"],
 }
 # kata pendek yang harus cocok utuh (bukan potongan kata lain); sisanya cukup terkandung
 KATA_UTUH = {"f", "l", "gg", "lol", "lul", "rip", "sus", "pog", "goat", "mod", "iq", "fyp"}
@@ -198,6 +207,33 @@ def sinyal_chat(pesan, durasi):
     return cnt, rasio
 
 
+def sinyal_ketawa(pesan, durasi):
+    """Lonjakan ISI chat (pengguna 3 Des 2026, live #17 0:49:48 Lucia ditabrak truk): chat sudah ramai sebelum
+    kejadian ("gas/sekalian"), jadi jumlah pesan cuma naik 2x - tapi pesan ketawa/npc naik 1 -> 37 per 5 dtk.
+    Nilai = porsi pesan ketawa/npc di KETAWA_DTK dtk ke depan dikurangi porsinya di DASAR dtk sebelumnya.
+    Kembali: (lonjakan 0-1 per detik, porsi ketawa sekarang 0-1)."""
+    tot = np.zeros(durasi, dtype=np.float32)
+    lucu = np.zeros(durasi, dtype=np.float32)
+    for t, _, teks in pesan:
+        i = int(t) - CHAT_LAG
+        if 0 <= i < durasi:
+            tot[i] += 1
+            if KELAS_KETAWA & set(kelas_pesan(teks)):
+                lucu[i] += 1
+    ct, cl = np.concatenate([[0], np.cumsum(tot)]), np.concatenate([[0], np.cumsum(lucu)])
+    lonjak = np.zeros(durasi, dtype=np.float32)
+    porsi = np.zeros(durasi, dtype=np.float32)
+    for i in range(durasi):
+        b, a0 = min(durasi, i + KETAWA_DTK), max(0, i - DASAR)
+        n_now, l_now = ct[b] - ct[i], cl[b] - cl[i]
+        if l_now < KETAWA_MIN:
+            continue
+        porsi[i] = l_now / n_now
+        base = (cl[i] - cl[a0]) / max(1.0, ct[i] - ct[a0])
+        lonjak[i] = max(0.0, porsi[i] - base)
+    return lonjak, porsi
+
+
 # ---------------------------------------------------------------- transkrip
 def baca_vtt(path):
     if path is None:
@@ -264,6 +300,7 @@ def main():
     lonjak, ledak, db_rel = fitur_audio(audio_p, durasi)
     pesan = baca_chat(out / "live.live_chat.json")
     cnt, rasio = sinyal_chat(pesan, durasi)
+    k_lonjak, k_porsi = sinyal_ketawa(pesan, durasi)
     heat = np.zeros(durasi, dtype=np.float32)
     for h in info.get("heatmap") or []:
         heat[int(h["start_time"]):int(h["end_time"]) + 1] = h["value"]
@@ -272,9 +309,14 @@ def main():
     s_audio = halus(np.maximum(persentil(lonjak), persentil(ledak)), 3)
     s_chat = halus(persentil(rasio), 5)
     s_heat = persentil(heat) if heat.max() > 0 else None
-    bobot = {"audio": 0.45, "chat": 0.40 if pesan else 0.0, "heat": 0.15 if s_heat is not None else 0.0}
+    # ketawa = sinyal paling kuat menurut pengguna (3 Des 2026); dipakai apa adanya (0-1), bukan persentil,
+    # supaya live tanpa momen lucu tidak dipaksa punya puncak ketawa
+    s_ketawa = halus(np.clip(k_lonjak / 0.30, 0, 1), 5)
+    ada_chat = bool(pesan)
+    bobot = {"audio": 0.35, "chat": 0.20 if ada_chat else 0.0, "ketawa": 0.35 if ada_chat else 0.0,
+             "heat": 0.10 if s_heat is not None else 0.0}
     tot = sum(bobot.values())
-    gab = (bobot["audio"] * s_audio + bobot["chat"] * s_chat +
+    gab = (bobot["audio"] * s_audio + bobot["chat"] * s_chat + bobot["ketawa"] * s_ketawa +
            (bobot["heat"] * s_heat if s_heat is not None else 0)) / tot
     gab = halus(gab, 5)
 
@@ -307,6 +349,8 @@ def main():
             "skor_sinyal": round(float(gab[p]) * 100),
             "audio": round(float(s_audio[max(0, p - 5):p + 5].max()) * 100),
             "chat": round(float(s_chat[max(0, p - 5):p + 5].max()) * 100),
+            "ketawa": round(float(s_ketawa[max(0, p - 5):p + 5].max()) * 100),
+            "ketawa_persen": round(float(k_porsi[max(0, p - 5):p + 5].max()) * 100),
             "heatmap": round(float(s_heat[p]) * 100) if s_heat is not None else None,
             "suara_db_di_atas_median": round(float(db_rel[max(0, p - 5):p + 5].max()), 1),
             "chat_penulis_unik_30dtk": int(cnt[max(0, p - 10):p + 20].sum()),
@@ -322,6 +366,7 @@ def main():
     with (out / "timeline.txt").open("w", encoding="utf-8") as f:
         f.write(f"# {info.get('title')} | {info.get('uploader')} | {jam(durasi)}\n")
         f.write("# Tanda: [SUARA +dB] lonjakan suara, [CHAT n: kelas] ledakan chat, [*] puncak kandidat,\n"
+                "#        [KETAWA n%] lonjakan porsi pesan ketawa/npc (sinyal terkuat, 3 Des 2026),\n"
                 f"#        [ULANG pola 'frasa' xN] ucapan Windah diulang >= {ULANG_MIN}x dalam {ULANG_DTK} dtk"
                 " (persona/vs chat/nyontek/tren - riset 3 Des)\n")
         for m0 in range(0, durasi, 60):
@@ -336,6 +381,9 @@ def main():
                     kk.update(kelas[j])
                 ks = ",".join(f"{x}:{n}" for x, n in kk.most_common(3))
                 tanda.append(f"[CHAT x{rasio[m0:m1].max():.0f} @{jam(m0 + int(rasio[m0:m1].argmax()))} {ks}]")
+            if pesan and s_ketawa[m0:m1].max() >= 0.5:
+                j = m0 + int(s_ketawa[m0:m1].argmax())
+                tanda.append(f"[KETAWA {k_porsi[max(0, j - 5):j + 5].max() * 100:.0f}% @{jam(j)}]")
             ul = ucapan_ulang(tr, m0 - (ULANG_DTK - 60) // 2, m1 + (ULANG_DTK - 60) // 2)
             if ul:
                 tanda.append("[ULANG " + ", ".join(f"{pola} '{w}' x{n}" for pola, w, n in ul[:3]) + "]")
@@ -350,6 +398,7 @@ def main():
     print(json.dumps({k: v for k, v in hasil.items() if k != "kandidat"}, ensure_ascii=False))
     for c in kandidat:
         print(f"{c['puncak']} = {c['puncak_menit']}  sinyal {c['skor_sinyal']:3d}  audio {c['audio']:3d} chat {c['chat']:3d}  "
+              f"ketawa {c['ketawa']:3d} ({c['ketawa_persen']}%)  "
               f"{c['chat_kelas']}  | {c['transkrip_puncak'][:90]}")
 
 
