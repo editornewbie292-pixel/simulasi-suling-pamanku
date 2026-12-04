@@ -49,6 +49,8 @@ Momen yang bagus memaksa keempatnya terjadi. Lucu saja tidak cukup kalau penonto
 | Interaksi chat/donasi | chat/donasi mengubah jalan cerita | disuruh chat, dituruti |
 | "Kok bisa?" | glitch, kebetulan, fisika aneh | NPC/mobil melayang |
 | Kebodohan berulang | salah yang sama 3x, makin lucu | gagal parkir berkali-kali |
+| Persona vs kenyataan | Windah sok jago/jenius/profesional, bukti sebaliknya terlihat penonton | "let's Google" lalu "ini teori gila gua" |
+| Windah vs chat, berulang | aksi/kalimat yang sama ke chat >= 3x, ego/pilih kasih | "selamat kamu jadi moderator" ±7x |
 
 Polanya sama: **harapan vs kenyataan**. Makin jauh jaraknya, makin kuat.
 Untuk Windah, prioritaskan dua pola sesumbar karena paling cocok dengan karakternya.
@@ -130,7 +132,7 @@ Nilai setiap kandidat 0–2 per kolom:
 | **Hook** | detik 3 belum ada apa-apa | ada, tapi lambat | pertanyaan/tantangan jelas ≤3 dtk |
 | **Jarak harapan–kenyataan** | sesuai dugaan | agak mengejutkan | jauh / absurd |
 | **Payoff visual** | cuma omongan | sebagian terlihat | jelas terlihat tanpa suara |
-| **Reaksi** | datar | senyum / komentar | tertawa lebar, teriak, bengong |
+| **Reaksi** | datar | senyum / komentar | tertawa lebar, teriak, bengong, ATAU persona kuat yang diulang (riset 3 Des) |
 | **Tag / tawa kedua** | tidak ada | ada, lemah | ada dan kuat |
 | **Berdiri sendiri** | butuh konteks live | butuh 1 kalimat judul | paham tanpa konteks |
 | **Pemicu komentar/share** | tidak ada | 1 | 2 atau lebih |

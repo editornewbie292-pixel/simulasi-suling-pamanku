@@ -47,15 +47,34 @@ Bila pesan pengguna hanya berisi link YouTube (live/VOD/video pendek) tanpa inst
    (berlaku juga untuk video pendek dan link ber-timestamp). Setelah pengguna memilih: ajukan pertanyaan edit
    bernomor, lalu ikuti "Alur klip dari live panjang".
 
+## Daftar momen dari Gemini / AI lain (pengguna 3 Des 2026)
+Pengguna bisa mencari momen dengan Gemini memakai `prompt/prompt-gemini-pencari-momen.md` (menonton VOD), lalu
+mengirim blok JSON-nya (`video`, `episode`, `momen[]` mulai/puncak/akhir, `core[]`). Bila JSON itu datang:
+1. **Jangan percaya skor Gemini** (sering semuanya sama). Cek setiap momen ke subtitle VOD (`kata_waktu.py`, atau
+   vidIQ `vidiq_video_transcript` 5 kredit di sesi cloud): kutipan kunci harus ada di sekitar waktunya. Rerank sendiri
+   dengan "Aturan kurasi momen" + bobot riset terbaru; buang cutscene tanpa reaksi Windah, gabung yang tumpang tindih,
+   perpanjang akhir bila tag terbaiknya sedikit sesudahnya, tolak `potong_tengah` yang membuang bukti ironi.
+2. Unduh setiap momen terpilih **mulai - 30 dtk s.d. akhir + 30 dtk** (`ambil-link URL hasil-klip/live<no> J:MM:DD-J:MM:DD`;
+   hemat kuota: 360p dulu untuk cek gambar), lalu **cek gambar** sebelum memastikan. Tidak ada di potongan = bilang.
+3. Kirim tabel hasil cek (waktu "jam .. menit .. detik ..", pola, alasan, yang dibuang + kenapa), lalu BERHENTI
+   menunggu pengguna memilih nomor seperti alur link YouTube.
+Sesi cloud tidak bisa mengunduh YouTube: pengguna mengunduh potongan (±30 dtk) di PC-nya - sesi lokal, atau alat apa
+pun - lalu mengunggahnya ke Google Drive dan mengirim link-nya; di sesi cloud unduh lewat konektor Google Drive.
+
 ## Momen dipilih dari pola riset terbaru (pengguna 1 Des 2026, menggantikan koleksi Kikir/Hihu Core)
 Koleksi Kikir Core dan Hihu Core DIHAPUS (file lama diarsipkan di `hasil-klip/_arsip/`): jangan cari, tandai, atau
 simpan momen kikir/hihu sebagai kategori sendiri lagi. Kategori momen = pola di tabel "Ringkasan" dan "Bobot tren"
-file riset terbaru (`riset/tren-windahGTAVI-<tanggal>.md`, sekarang `2026-12-01`).
+file riset terbaru (`riset/tren-windahGTAVI-<tanggal>.md`, sekarang `2026-12-03`).
 1. Untuk setiap pola (bobot +2 dulu, lalu +1), cari momen yang cocok di `kandidat.json` dan `timeline.txt`.
    Di `daftar_klip.md` kelompokkan kandidat PER POLA (pola +2 paling atas), sebut nama pola + bukti trennya.
 2. Pola yang sedang naik tapi tidak ada di live itu: tulis "tidak ada" - jangan dipaksakan.
-3. Bentuk klip mengikuti format pemenang di file riset (1 Des: klip misi 2-3 menit untuk trik/teknik berhasil absurd;
-   punchline 10-45 dtk; seri berulang seperti "review mandi").
+3. Bentuk klip mengikuti format pemenang di file riset (3 Des: persona vs kenyataan / Windah vs chat 60-120 dtk;
+   klip misi 1,5-3 menit; sus, kaget, tren, NPC 20-40 dtk; punchline < 35 dtk jarang tembus 50K).
+6. **Koleksi "Core" gagal sok gaya** (pengguna 3 Des, menghidupkan lagi format Core - KHUSUS kegagalan visual, bukan
+   kikir/hihu): setiap cari-momen catat momen Windah sesumbar/sok gaya lalu gagal dan TERLIHAT jelas (terbalik, terbang
+   lalu nyungsep, nabrak) 8-25 dtk di `hasil-klip/koleksi-core.md` (live #, waktu, sesumbar, gagalnya, label ironis).
+   Sudah 5 = tawarkan "Top 5 Windah Main GTA 6 Core": hitung mundur 5→1, label ironis per nomor ("ada slowmo",
+   "smooth bngt", "kebanyakan gaya"), puncak reaksi terbesar di tengah, layar hitam singkat antar nomor.
 4. Momen yang dulu masuk kikir/hihu tetap boleh jadi kandidat BIASA bila cocok dengan pola riset (kena tipu bocil =
    "Windah vs bocil/viewer"; ngotot soal receh = "sesumbar → gagal"), dan dinilai dengan skor biasa.
 5. Riset lewat ~1 minggu: TANYA dulu sebelum riset ulang (memakai kredit vidIQ).
@@ -63,9 +82,21 @@ file riset terbaru (`riset/tren-windahGTAVI-<tanggal>.md`, sekarang `2026-12-01`
 ## Aturan kurasi momen (pelajaran dari pengguna 1-2 Des 2026 - berlaku juga di sesi cloud)
 - **Viral = klip WINDAH > 50K views.** Pola tren hanya dapat bobot positif bila ada bukti > 50K yang sudah dicek benar
   Windah (judul/deskripsi/thumbnail) - banyak video menempel #windahbasudara tanpa isi Windah.
-- **Reaksi Windah penentu.** Klip > 50K = satu momen dengan reaksi besar (teriak, nyanyi, ngakak, panik, ngeles keras).
-  Kompilasi kejadian kecil + wajah datar = < 50K (contoh pengguna). Bobot pola hanya berlaku bila Windah bereaksi.
-  Penanda cepat: % chat ketawa (wk/kocak/ngakak/😂) 40 dtk setelah momen; momen yang lolos 2 Des: 17-21%.
+- **Reaksi Windah penentu - reaksi besar ATAU persona kuat yang diulang** (riset 3 Des: 6 klip > 50K, tak satu pun
+  bergantung pada satu teriakan). Mesin klip > 50K: **persona Windah konsisten (sombong, sok jago/jenius/profesional,
+  pilih kasih) + pengulangan/eskalasi (>= 3x) + ironi yang disadari penonton** (bukti sebaliknya terlihat/terdengar:
+  dialog "Add as moderator", "let's Google" lalu pura-pura memecahkan kode, hasil gagal). Teriak/ngakak/panik tetap
+  bagus. Bobot pola hanya berlaku bila salah satunya ada.
+- **Kejadian kecil satu kali + wajah datar + tanpa ironi = BUANG.** Kompilasi hanya lolos bila: satu tema + hitung
+  mundur/label ironis + kegagalan terlihat jelas + minimal satu reaksi besar (Ref "Top 5 Core"); selain itu < 50K.
+- **Penanda cepat**: (a) `[ULANG ...]` di `timeline.txt` / `ucapan_ulang` di `kandidat.json` = ucapan Windah diulang
+  >= 3x dalam 3 menit (persona/vs chat/nyontek/tren); (b) kelas chat `minta/jilat`, `bongkar`, `tren`; (c) % chat
+  ketawa (wk/kocak/ngakak/😂) 40 dtk setelah momen (momen lolos 2 Des: 17-21%). Momen persona sering TIDAK memicu
+  chat ketawa - jangan dibuang hanya karena (c) rendah.
+- **Caption/judul menamai IRONINYA, bukan mendeskripsikan kejadian** ("19 JUTA LAPANGAN MODERATOR", "viewers cowo
+  ga dianggep 🗿", label "smooth bngt"; bungkus serius untuk momen konyol: "Misteri Bunker Kloning yang Bikin Merinding").
+- **Windah ikut tren** (Ref 3 Des): usulkan dua versi - asli (persona + tag "gak ngikutin tren") dan versi sinkron sound
+  tren (1:1, ±20 dtk). TANYA dulu nama sound-nya dan apakah pengguna menempel sound sendiri di TikTok.
 - **Tidak sesuai kriteria = BUANG**, jangan ditambal konteks. Penonton harus paham dalam 1-2 dtk tanpa penjelasan
   (contoh dibuang: "mekanik" yang ternyata rekan setim di misi; mobil nyelonong tanpa jelas).
 - **Kata kasar boleh tetap di klip.**
@@ -90,6 +121,34 @@ file riset terbaru (`riset/tren-windahGTAVI-<tanggal>.md`, sekarang `2026-12-01`
   terlihat jelas. Hasil yang disetujui (2 Des): babi nyeruduk (#15 marahan 4:03), Lucia jogging ditabrak mobil
   (#12 2:43), dicelakain NPC balapan (#12 1:13), monster truck "dendam gua main" (#15 gym 4:03) - 34 dtk, kotak 5:4,
   judul putih "NPC KALO WINDAH YANG MAIN".
+  3 Des: live #17 Lucia ditabrak truk/mobil bank (0:49:48, chat "NPC ketika Windah main" x4, ketawa 47%). BUKAN tema
+  ini: kesalahan Windah sendiri (mobil ringsek karena nyetirnya) dan gag belanja. Calon: #7 1:05:28 babi ngepet.
+  `cari_momen.py` punya kelas chat "npc" + sinyal "lonjakan ketawa" (porsi pesan ketawa/npc vs 45 dtk sebelumnya);
+  untuk tema ini saring kandidat yang chat_kelas-nya punya "npc", lalu cek gambar: pelakunya harus NPC.
+
+## Kilas balik "penghujung acara" (pengguna 3 Des 2026, dipakai di SETIAP intro pamitan live terakhir: #17, #18, ...)
+Windah di intro bilang GTA 6 sudah di penghujung acara -> klip pamitan + kilas balik kenangan #1 s.d. live sebelumnya.
+Format yang disetujui (live #17 v8, `hasil-klip/kilas-balik/kilas17.json`):
+- 4:3 polos 1440x1080 (crop rata kanan, cam asli), label kecil "GTA 6 #N" kiri atas, watermark atas tengah, endcard.
+- Video pamitan apa adanya sampai kalimat "…gua akan sangat rindu" (tetap di video pamitan). Kalimat yang tidak
+  dipakai DIPOTONG dari timeline (`buang`), bukan dibisukan (dibisukan = sunyi, ditolak).
+- Setelah "rindu": suara pamitan FADE perlahan 1,5 dtk (jangan langsung hilang), jeda ±0,65 dtk, FLASH PUTIH, lalu
+  kenangan kronologis 2-4 dtk tiap live (boleh lebih bila kalimat belum selesai), dipotong di JEDA KATA, suara asli
+  kenangan PENUH (tidak mengecil). Kalimat pamitan pilihan pengguna tetap terdengar di atasnya (`suara_tetap`).
+  Kilas balik boleh lewat akhir pamitan. Satu kenangan per live; pilih yang makhluk/kejadiannya TERLIHAT
+  (Bigfoot #3 1:03:48, Red Hulk #7 1:07:30, bayi alien #5 4:40:06, "Welcome to Vice City" #8 1:12:50, Windah terharu
+  "thank you for the memory" #10 3:07:37). Cek gambar: hindari adegan perlu sensor (Lucia topless #13 dibuang).
+- Alat: `scripts/pilih_potong.py INTI.json POTONG.json` (Whisper per kata -> titik potong aman; daftar inti #17 di
+  `hasil-klip/kilas-balik/kenangan_inti.json`), lalu `python -I scripts/kilas_balik.py KONFIG.json` (skema di
+  docstring). Live #18: unduh pamitan baru, tambah kenangan #17 (mis. strimer one try, Lucia ditabrak truk) ke
+  kenangan_inti, jalankan pilih_potong, buat kilas18.json, render. Tulis teks pamitan bernomor dulu ke pengguna
+  (pengguna memilih kalimat yang dibuang/disisakan).
+
+## Revisi harus cepat (pengguna 3 Des 2026: "kok lama banget kan cuma edit dikit")
+Skrip edit baru WAJIB menyimpan potongan yang sudah diolah di cache (kunci = parameter + waktu ubah sumber) dan
+merender gabungan SEKALI langsung ke versi upload (preset veryfast, maxrate ±2800k, < 30 MB). Contoh:
+`kilas_balik.py` - render pertama ±100 dtk, revisi kecil ±30 dtk. Jangan mengolah ulang semua bagian untuk
+mengubah satu angka; render pelan/kualitas tinggi hanya bila diminta (`--penuh`).
 
 ## Transisi "grrr" (nama dari pengguna, 30 Nov 2026)
 Bila pengguna minta transisi **"grrr"** (atau "transisi hitam core"): layar hitam polos 28 frame (0,933 dtk) setelah
@@ -159,8 +218,8 @@ Untuk link YouTube saja, pakai bagian "Link YouTube saja" di atas.
 **WAJIB baca `prompt/prinsip-momen-fyp.md` sebelum memilih momen (cari-momen) dan sebelum menyusun `buang`**:
 pilih dari layar + reaksi (bukan transkrip), mulai dari persiapan, simpan pembuktian, klip punchline 10-30 dtk vs
 klip misi 1-3 menit, skor kandidat 7 kolom (§7), dan lima tes sebelum render (§8).
-**Tren terbaru**: baca file terbaru di `riset/` (sekarang `riset/tren-windahGTAVI-2026-12-01.md`, riset vidIQ
-TikTok + Shorts): tambahkan "Bobot tren" di file itu ke skor kandidat dan sebutkan pola tren di daftar. Data lewat
+**Tren terbaru**: baca file terbaru di `riset/` (sekarang `riset/tren-windahGTAVI-2026-12-03.md`, 6 referensi
+pengguna + riset vidIQ TikTok + Shorts > 50K): tambahkan "Bobot tren" di file itu ke skor kandidat dan sebutkan pola tren di daftar. Data lewat
 ~1 minggu = jalankan "Cara riset ulang" di file itu (vidIQ ±15 kredit; tanyakan dulu ke pengguna karena memakai kredit).
 Untuk live/VOD Windah utuh (berjam-jam) tanpa menit yang disebut. Unduhannya ringan: audio kualitas rendah,
 subtitle otomatis `id`, chat replay (live 5 jam ~ 10-30 menit unduh, jalankan di background), info JSON (heatmap).
@@ -169,13 +228,16 @@ Hasil di `hasil-klip/cari-<id>/`: `kandidat.json` + `timeline.txt`.
    onset = tawa/teriak) 45%, chat (ledakan penulis unik vs 45 dtk sebelumnya, digeser 6 dtk karena chat telat)
    40%, heatmap "paling sering diputar" 15% (bobot dibagi ulang bila chat/heatmap tidak ada). Kelas chat:
    lucu (wkwk, KEKW, ngakak, kocak, 😂), epic (GG, gila, anjir, POG, keren), gagal (F, L, rip, 💀), sus (🤨, sus,
-   sensor, astagfirullah), minta klip (clip, klip, jadiin short). Ubah di `KELAS_CHAT` di `cari_momen.py`.
+   sensor, astagfirullah), minta klip (clip, klip, jadiin short), minta/jilat (mod, aku mau jadi, pilih aku,
+   cowo ga dianggep), bongkar (google, IQ, ketenangan, 🤓, 🗿, sotoy), tren (tren, fyp, joget). Ubah di `KELAS_CHAT`;
+   penanda ucapan Windah yang diulang di `PENANDA_UCAPAN` (`cari_momen.py`).
 2. **Dua kolam kandidat** (Claude = juri, tanpa AI lain): (a) puncak sinyal di `kandidat.json` (transkrip 90 dtk
    sebelum s.d. 30 dtk sesudah puncak + contoh chat), dan (b) momen yang Claude temukan sendiri dari
-   `timeline.txt` (transkrip per menit bertanda `[SUARA]`, `[CHAT xN kelas]`, `[*]`) walau sinyalnya biasa -
+   `timeline.txt` (transkrip per menit bertanda `[SUARA]`, `[CHAT xN kelas]`, `[ULANG pola 'frasa' xN]`, `[*]`) walau
+   sinyalnya biasa - menit `[ULANG]` WAJIB dibaca (pola persona/vs chat jarang memicu lonjakan suara/chat) -
    ucapan kuat + sinyal kecil tetap bisa bagus. Subtitle otomatis sering salah dengar: nilai maknanya, bukan ejaan.
-3. **Skor 0-100 per kandidat**: prioritas pola #windahGTAVI (memori `pola-klip-windahgtavi`: kebiasaan Windah
-   kebongkar > sus/cewek > fail/tragedi lucu > bug > rekor/komunitas > mobil > nyindir), dinaikkan oleh sinyal
+3. **Skor 0-100 per kandidat**: prioritas pola = "Bobot tren" riset terbaru (3 Des: persona vs kenyataan, Windah vs
+   chat berulang, trik/aksi nekat, sus/Lucia +2), dinaikkan oleh sinyal
    (teriak, chat meledak, kelas chat yang cocok). Energi tinggi tanpa isi (teriak di menu, chat spam) = skor rendah.
    Wajib ada gameplay GTA VI; momen di menu/loading/ngobrol saja dibuang.
 4. **Rerank**: bandingkan 8-12 teratas SATU SAMA LAIN (mana yang lebih mungkin ramai), bukan skor absolut saja.
