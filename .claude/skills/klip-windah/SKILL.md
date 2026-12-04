@@ -189,6 +189,9 @@ Untuk link YouTube saja, pakai bagian "Link YouTube saja" di atas.
      - **Di server cloud diblokir** ("Sign in to confirm you're not a bot") -> kode 2 + info video via YouTube
        Data API. Jangan mengakalinya (cookie, ganti player client, proxy); sarankan menjalankan sesi di laptop
        pengguna (Claude app -> Code -> sesi baru -> LAPTOP-914DTFLG / klip-windah).
+     - **Dibatasi usia** ("Sign in to confirm your age", mis. live GTA 6 TAMAT qE2hvqUhBkM) di LAPTOP pengguna:
+       langsung tambahkan `--cookies-from-browser firefox` (login YouTube pengguna ada di Firefox; pengguna
+       menyetujui 4 Des 2026). Jangan coba Chrome dulu (tidak terpasang) dan jangan tanya lagi.
      - Unduh hanya video yang boleh diklip (program clipper resmi Windah / channel pengguna sendiri).
 2. **Analisis**: `analisis VIDEO --transkrip`, lihat `lembar.jpg`, tentukan `stream_box`, `cam_box`, gangguan.
 3. **Pilih momen sendiri** (15-60 dtk, TikTok; video < 75 dtk = pakai hampir utuh): beri skor kandidat dari
