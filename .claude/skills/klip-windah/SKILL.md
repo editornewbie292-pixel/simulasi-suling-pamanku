@@ -1,6 +1,6 @@
 ---
 name: klip-windah
-description: Editor klip streaming Windah Basudara main GTA VI. Pengguna mengirim rekaman layar potongan stream, Claude menganalisis, bertanya seperlunya (posisi cam, format, momen), lalu merender editan siap posting - format TikTok 9:16 (split gameplay + cam besar, kotak judul hook ungu-pink, glitch, speed lines anime, impact, SFX) atau format kotak (frame stream utuh dengan cam asli di tengah latar hitam, caption punchline statis, punch-in ke wajah). Tanpa voice-over - murni momen. Pakai setiap kali pengguna mengirim rekaman/klip Windah atau GTA VI dan minta diedit, "bikin editan", "edit klip ini", "jadikan tiktok", "bikin versi 1:1/kotak", "cari momen", atau hanya mengirim LINK. Link YouTube saja (live/VOD/video pendek) = CARI MOMEN SAJA: jalankan cari-momen, kirim daftar kandidat (jam menit detik), lalu BERHENTI menunggu pengguna memilih nomor - jangan unduh potongan, edit, atau render dulu. Link Google Drive/rekaman saja = mode otomatis (cari momen, potong, edit sendiri).
+description: Editor klip streaming Windah Basudara main GTA VI. Pengguna mengirim rekaman layar potongan stream, Claude menganalisis, bertanya seperlunya (posisi cam, format, momen), lalu merender editan siap posting - format kotak 5:4 (frame stream utuh dengan cam asli, panel judul putih di atas, 1 impact, punch-in ke wajah) atau 4:3 polos + watermark. Tanpa voice-over - murni momen. Pakai setiap kali pengguna mengirim rekaman/klip Windah atau GTA VI dan minta diedit, "bikin editan", "edit klip ini", "jadikan tiktok", "bikin versi 1:1/kotak", "cari momen", atau hanya mengirim LINK. Link YouTube saja (live/VOD/video pendek) = CARI MOMEN SAJA: jalankan cari-momen, kirim daftar kandidat (jam menit detik), lalu BERHENTI menunggu pengguna memilih nomor - jangan unduh potongan, edit, atau render dulu. Link Google Drive/rekaman saja = mode otomatis (cari momen, potong, edit sendiri).
 ---
 
 # klip-windah
@@ -185,7 +185,7 @@ Untuk link YouTube saja, pakai bagian "Link YouTube saja" di atas.
      - VOD > 30 menit / live tanpa timestamp -> kode 3. Jalankan `cari-momen URL` (bagian "Cari momen di live
        panjang" di bawah), beri pengguna daftar kandidat, lalu unduh bagian pilihannya:
        `ambil-link URL '' 1:23:00-1:26:00`. Ini satu-satunya titik "tanya" di mode otomatis (pilihan pengguna
-       27 Nov 2026). Alternatif: pengguna menyebut menitnya sendiri / prompt `prompt/pencari-momen.md`.
+       27 Nov 2026). Alternatif: pengguna menyebut menitnya sendiri / daftar Gemini (`prompt/prompt-gemini-pencari-momen.md`).
      - **Di server cloud diblokir** ("Sign in to confirm you're not a bot") -> kode 2 + info video via YouTube
        Data API. Jangan mengakalinya (cookie, ganti player client, proxy); sarankan menjalankan sesi di laptop
        pengguna (Claude app -> Code -> sesi baru -> LAPTOP-914DTFLG / klip-windah).
@@ -195,8 +195,8 @@ Untuk link YouTube saja, pakai bagian "Link YouTube saja" di atas.
      - Unduh hanya video yang boleh diklip (program clipper resmi Windah / channel pengguna sendiri).
 2. **Analisis**: `analisis VIDEO --transkrip`, lihat `lembar.jpg`, tentukan `stream_box`, `cam_box`, gangguan.
 3. **Pilih momen sendiri** (15-60 dtk, TikTok; video < 75 dtk = pakai hampir utuh): beri skor kandidat dari
-   transkrip + `puncak_suara` + lonjakan beda frame memakai prioritas di `prompt/pencari-momen.md`
-   (ekspektasi vs realita > panik/teriak > pertama/rekor > takjub > lucu > emosional). Potong dari
+   transkrip + `puncak_suara` + lonjakan beda frame memakai "Bobot tren" riset terbaru di `riset/`
+   + `prompt/prinsip-momen-fyp.md` (reaksi Windah besar wajib). Potong dari
    setup/sesumbar sampai punchline + 1-2 dtk reaksi; buang jeda kosong (`buang`) - `analisis` memberi
    `usul_buang_jeda` (sunyi >= 1,5 dtk, relatif rekaman): cek frame-nya, masukkan yang aman ke `buang`, dan
    sebutkan di ringkasan. Rekaman berisi beberapa momen
@@ -208,14 +208,12 @@ Untuk link YouTube saja, pakai bagian "Link YouTube saja" di atas.
      kalimat niat/sesumbar), lalu cek frame-nya. Bila jadi > 60 dtk, PADATKAN bagian tengah dengan `buang`
      (jalan kaki, menunggu, menu, diam) - jangan memotong awal atau akhirnya. Sebutkan titik awal + alasannya
      di ringkasan.
-4. **Default keputusan** (tanpa tanya): format `tiktok`; `posisi_cam` = sisi yang membuat wajah terlihat paling
-   utuh di pratinjau (bawaan `"bawah"`); `hook` kartu + `"caption_frasa": true` (koreksi file caption!);
-   1 `impact` di puncak, `speedlines` tipis saat ketegangan + tebal di puncak, `glitch` di sambungan `buang`;
-   teks hook = pilihan terkuat dari pola hook; SFX hanya dari `sfx/` pengguna atau bawaan (jangan memilih dari
-   `aset/`); tanpa musik/LUT kecuali pengguna pernah memintanya untuk klip ini; tanpa `camhd` (lambat).
+4. **Default keputusan** (tanpa tanya): format `kotak`, `"rasio_kotak": 1.25`, `judul_putih` (kontras niat vs
+   hasil + 1 emoji), 1 `impact` di puncak, watermark di dalam frame atas, sensor mosaik; tanpa kartu hook, caption,
+   musik/LUT, `camhd`. SFX hanya dari `sfx/` pengguna atau bawaan, secukupnya.
 5. **Pratinjau -> betulkan -> render -> cek frame** seperti alur biasa (wajib, jangan dilewati).
-6. **Kirim** `*_upload.mp4` + ringkasan: rentang sumber yang dipakai dan alasannya, posisi cam, teks hook +
-   2 alternatif, efek di detik berapa, saran judul postingan + hashtag. Tawarkan revisi dan versi kotak/camhd.
+6. **Kirim** `*_upload.mp4` + ringkasan: rentang sumber yang dipakai dan alasannya, judul putih +
+   2 alternatif, efek di detik berapa, saran judul postingan + hashtag. Tawarkan revisi dan versi 4:3 polos.
 
 ## Cari momen di live panjang (`cari-momen`, ide dari Clips Kitty, dipilih pengguna 27 Nov 2026)
 **WAJIB baca `prompt/prinsip-momen-fyp.md` sebelum memilih momen (cari-momen) dan sebelum menyusun `buang`**:
@@ -310,7 +308,7 @@ klip yang sudah terunduh sambil menunggu yang lain -> kirim semua SEKALIGUS di a
   Cloudflare - pengguna yang mengunduh pilihannya. Self-host Openverse tidak membantu (indeks saja, filenya tetap
   di Freesound).
 - **Musik latar**: `"musik": {"file": "musik/latar_tiktok1_loop.wav", "volume_db": -15}` (lihat
-  `musik/SUMBER.md`): di bawah kartu hook + klip, ducking otomatis, endcard tidak disentuh. Pakai untuk klip baru.
+  `musik/SUMBER.md`): di bawah klip, ducking otomatis, endcard tidak disentuh. Hanya bila pengguna minta (bawaan: tanpa musik).
 - **SFX**: pakai file pilihan pengguna di `sfx/` (lihat `sfx/SUMBER.md`). Pengguna menilai selera SFX Claude
   jelek - jangan memilih/mengunduh SFX sendiri; minta pengguna yang memilih.
 - **Pustaka aset repo (`aset/` di akar repo, ter-commit, lihat `aset/LISENSI.md`)**: 40 SFX + 9 BGM CC0,
@@ -319,11 +317,11 @@ klip yang sudah terunduh sambil menunggu yang lain -> kirim semua SEKALIGUS di a
     (bawaan: sfx + Kenney impact/interface/digital) dan `... hasil-klip/katalog_bgm.html bgm/mp3 kenney-cc0/music-jingles`;
     kirim dengan SendUserFile. Tetap pengguna yang memilih - jangan memilih SFX/BGM dari `aset/` sendiri.
   - `"sfx_pilihan": {"boom": "sfx/impact_deep", "whoosh": "...", "glitch": "...", "sting": "..."}` mengganti slot
-    SFX otomatis untuk video ini (mengalahkan `sfx/` dan bawaan; `sting` mengaktifkan pembuka kartu hook).
+    SFX otomatis untuk video ini (mengalahkan `sfx/` dan bawaan).
   - `"sfx_tambahan": [["sfx/pop_bubble", 3.2, 0.8]]` - nama boleh langsung path aset.
   - `"musik": {"file": "bgm/bgm_upbeat_vlog", "volume_db": -15}` - BGM CC0, diloop otomatis, aman Content ID
     (lebih aman daripada audio TikTok).
-  - `"lut": "lut/slay-04-film"`, `"lut_kekuatan": 0.7` (0-1) - warna gameplay + cam saja (kartu hook, teks,
+  - `"lut": "lut/slay-04-film"`, `"lut_kekuatan": 0.7` (0-1) - warna gameplay + cam saja (teks,
     watermark, endcard tidak terkena). **Wajib kredit "LUT by slay"** di caption/deskripsi postingan - ingatkan pengguna.
 - **Kualitas sumber menentukan HD-nya hasil.** Rekaman layar HP (mis. 1608x720) hanya memuat stream 720p dan cam
   ~270 px yang harus diperbesar ~4x. Render memakai Lanczos + penajaman otomatis, tapi tidak bisa menambah detail.
@@ -336,7 +334,7 @@ klip yang sudah terunduh sambil menunggu yang lain -> kirim semua SEKALIGUS di a
   `curl -L -o NAMA "https://drive.usercontent.google.com/download?id=ID&export=download&confirm=t"`.
   Host drive.google.com, drive.usercontent.google.com, docs.google.com sudah diizinkan di environment.
 0. **Mencari bahan**: pengguna memakai AI pencari momen miliknya (berbasis transkrip YouTube). Prompt dan
-   cara membaca hasil JSON-nya ada di `prompt/pencari-momen.md`. Di laptop pengguna Claude bisa memindai sendiri dengan `cari-momen`.
+   cara membaca hasil JSON-nya: bagian "Daftar momen dari Gemini / AI lain". Di laptop pengguna Claude bisa memindai sendiri dengan `cari-momen`.
 1. **Pengguna mengirim rekaman.** Upload ada di `~/.claude/uploads/...`. Salin ke folder kerja
    `hasil-klip/<nama-singkat>/` di repo ini (folder itu di-gitignore), jangan ubah file aslinya.
 2. **Analisis**: `analisis VIDEO --transkrip`. Lalu **lihat** `lembar.jpg` (Read): grid kuning menandai
@@ -355,10 +353,9 @@ klip yang sudah terunduh sambil menunggu yang lain -> kirim semua SEKALIGUS di a
      rentang kira-kira, cek frame-nya dan geser sedikit bila perlu (sebutkan alasannya).
    - Rekaman layar ponsel sering menyimpan rotasi di metadata: `info.w/h` sudah ukuran tampil; pakai itu.
 3. **Tanya pengguna** (AskUserQuestion, maksimal 4 pertanyaan, sertakan apa yang kamu lihat). Yang biasanya perlu:
-   - **Format**: TikTok 9:16, kotak, atau keduanya.
-   - **Posisi cam** (TikTok): di atas atau di bawah. Pengguna bilang posisinya bervariasi - selalu tanya.
+   - **Format**: kotak 5:4 (judul putih) atau 4:3 polos.
    - **Momen/potongan**: usulkan rentang `potong` (mis. 0:12-0:58) dan sebutkan alasannya.
-   - **Judul hook** (TikTok) atau **caption punchline** (kotak): tawarkan 2-3 pilihan.
+   - **Judul putih**: tawarkan 2-3 pilihan.
    Jangan tanya hal yang sudah jelas dari video.
 4. **Tulis rencana** `hasil-klip/<nama>/<format>.json` (skema di bawah), jalankan `pratinjau`, **lihat** gambarnya:
    wajah utuh di panel cam, gameplay tidak terpotong aneh, judul tidak menutupi wajah. Betulkan lalu ulangi.
@@ -373,55 +370,6 @@ klip yang sudah terunduh sambil menunggu yang lain -> kirim semua SEKALIGUS di a
    postingan + hashtag. Tawarkan revisi (posisi, judul, efek). **Jangan pernah memposting untuk pengguna.**
 
 ## Gaya (dari video referensi pengguna)
-
-### TikTok 9:16 (`"format": "tiktok"`)
-- **Split layar**: panel gameplay (default 57% tinggi, `porsi_game`) + panel cam besar (wajah dan bahu memenuhi
-  panel). `posisi_cam`: `"bawah"` (seperti referensi) atau `"atas"`. Sambungan tanpa garis.
-- **Kotak judul hook** di sambungan, 2-3 detik pertama (`judul_durasi`), lalu hilang: huruf kapital Anton, putih,
-  kotak gelap, tepi gradasi ungu ke pink. Pola kalimat referensi:
-  "BANG WINDAH BASUDARA JADI ORANG PERTAMA YANG DAPET IKAN DI GTA 6" - sebut Windah, klaim
-  superlatif/pertama/rekor atau kejadian lucu, sebut GTA 6, maksimal sekitar 12 kata, 2-3 baris, bahasa gaul.
-- **Mulai dari awal kejadian** (bukan di tengah aksi) supaya penonton paham konteksnya; bagian awal boleh
-  langsung dibuka dengan kalimat Windah yang memancing rasa penasaran. Durasi sekitar 30-60 detik dengan
-  alur: setup -> ketegangan -> puncak -> penutup lucu; padatkan bagian tengah dengan `buang`. Tidak ada caption per kata.
-- **Efek**:
-  - `glitch` (detik): pecah warna RGB + noise 0,3 detik + SFX glitch. Untuk lompatan/potongan, dan sekali saat
-    judul hilang (sekitar `judul_durasi` - 0,2) bila ingin persis referensi.
-  - `speedlines` `[[mulai, selesai, "tipis"|"tebal"]]`: garis anime putih dari tepi. **Tipis** sepanjang
-    ketegangan (menunggu, mengejar), **tebal** 1,5-2,5 detik di puncak (+ whoosh otomatis 0,35 detik sebelumnya).
-  - `impact` (detik): kilat putih + layar bergetar 0,4 detik + boom. Taruh tepat di puncak (teriakan, ledakan,
-    "LET'S GO"). Maksimal 1-2 per klip.
-  - `cam_penuh` `[[mulai, selesai]]`: potong ke wajah layar penuh untuk reaksi besar (opsional di TikTok).
-
-### Kartu hook + caption per frasa (standar "editan bagus" dari referensi pengguna)
-Dipakai di setiap klip kecuali pengguna minta lain. Kriteria pengguna: hook kartu ala thumbnail di 2-3 detik
-pertama, kalimat hook bercerita kontras, caption di setiap ucapan, transisi flash/blur, watermark di safe zone.
-- `"hook"`: kartu 2-3 detik di depan klip (menggantikan kotak `judul`; jangan pakai keduanya):
-  latar frame game diburamkan (`detik_latar`, pilih frame paling dramatis/payoff), **cutout wajah Windah**
-  (rembg `u2net_human_seg`, model 176 MB diunduh sekali ke `~/.u2net`) dari `detik_wajah` dengan bingkai putih,
-  bawah memudar; teks 3 baris (`teks`, `warna` per baris: putih/merah/kuning/oranye/hijau/pink, `skala` per
-  baris, `sorot` {KATA: warna}). Animasi: blur->tajam + punch-zoom, zoom pelan, glitch RGB, flash putih ke klip.
-  SFX otomatis (whoosh, boom, glitch, whoosh). `audio_asli: [a, b]` = cuplikan suara asli Windah (detik sumber)
-  diputar di bawah kartu, mis. kalimat sesumbarnya. `naik_wajah` (bawaan 0,74) menaikkan wajah bila tertutup teks.
-  Pola teks hook: lihat daftar di bawah; jangan hanya "dulu vs sekarang".
-  **Wajib 2 gambar** (permintaan pengguna): Windah + 1 elemen pendukung dari game lewat `"elemen"`:
-  `{"detik": t, "box": [x,y,w,h], "gaya": "cutout"|"kartu", "model": "isnet-general-use" (objek/makhluk) |
-  "u2net_human_seg" (orang/NPC), "lebar": px, "x": 0-1, "naik": 0-1, "miring": derajat, "ambang": 0-255}`.
-  Cutout untuk objek yang kontras (Bigfoot, NPC); `kartu` (foto berbingkai miring) untuk yang sulit dipotong
-  (asap, langit, pesawat kecil - perketat box ke objeknya). Latar kartu hook jangan adegan yang sama dengan
-  elemen (objek jadi menyatu); pilih ekspresi wajah Windah paling hidup (cek 3-4 frame cam). Pratinjau cepat:
-  `klip-windah hook RENCANA.json` -> `<rencana>_hook.jpg`.
-- `"caption_frasa": true`: transkrip timeline hasil (Whisper small, waktu per kata) jadi frasa 2-4 kata ke
-  `<rencana>_caption.json`, lalu ditampilkan (Anton putih, outline hitam + bayangan) di sisi cam dekat sambungan
-  (TikTok) / tepi bawah gambar (kotak). **Selalu baca dan koreksi file caption itu sebelum render final**:
-  Whisper sering salah dengar bahasa gaul dan bisa berhalusinasi kata berulang. Bagian yang tidak jelas: hapus,
-  jangan menebak. Format: `[[mulai, selesai, "TEKS"], ...]` dalam detik timeline hasil.
-  Bila hasil otomatis tipis/aneh, transkrip ulang sumber dengan dan tanpa VAD lalu bandingkan (kalimat yang
-  muncul di kedua versi = paling bisa dipercaya). `language="id"` membuat dialog NPC berbahasa Inggris ikut
-  "diterjemahkan" ngawur - jangan jadikan caption, kecuali ucapan Windah sendiri ("What? Bigfoot?").
-- Pola hook: ekspektasi vs realita (NGAKU ___ / ENDINGNYA ___), rekor/pertama, angka (streamcharts), rahasia,
-  pertanyaan, reaksi, satu-satunya, peringatan, kegagalan lucu ("13 TAHUN NUNGGU / 5 MENIT LANGSUNG ___"),
-  perbandingan. Tawarkan 2-3 pilihan ke pengguna.
 
 ### Kotak (`"format": "kotak"`) - "1:1" versi referensi
 - Frame stream utuh **dengan cam asli seperti di stream** (normal), diletakkan di tengah latar hitam 9:16.
@@ -442,9 +390,6 @@ pertama, kalimat hook bercerita kontras, caption di setiap ucapan, transisi flas
 ### Umum
 - **Watermark motion klip selalu dipasang** (`assets/watermark/motionklip.png`, banner lebar penuh) di **safe zone**
   TikTok/Reels/Shorts: tidak di 150 px teratas dan tidak di 480 px terbawah (area caption, username, tombol).
-  - TikTok: **di sela facecam dan gameplay** (titik tengahnya tepat di sambungan), 68% lebar layar, opacity 0,88 -
-    jangan di atas gameplay. Kotak judul otomatis naik/turun ke sisi cam supaya tidak menumpuk.
-    Atur dengan `"watermark_lebar"` (piksel) dan `"watermark_opacity"` (0-1) asal tetap terbaca.
   - Kotak: tepat di atas gambar, di latar hitam (judul, bila ada, pindah ke bawah gambar).
   - `"watermark_y"` (titik tengah) untuk memindah, `"watermark": null` untuk mematikan.
 - **Emoji** di judul/teks didukung (font Noto Color Emoji sistem; di Windows Segoe UI Emoji).
@@ -460,20 +405,15 @@ Semua kotak dalam **piksel video sumber** `[x, y, lebar, tinggi]`; semua detik *
 ```json
 {
   "input": "hasil-klip/ikan/rekaman.mp4",
-  "output": "hasil-klip/ikan/tiktok.mp4",
-  "format": "tiktok",
+  "output": "hasil-klip/ikan/kotak.mp4",
+  "format": "kotak",
+  "rasio_kotak": 1.25,
   "potong": [12.0, 70.0],
   "stream_box": [0, 140, 1080, 608],
-  "cam_box": [820, 520, 260, 228],
-  "game_box": null,
-  "posisi_cam": "bawah",
-  "porsi_game": 0.57,
-  "judul": "Bang Windah Basudara jadi orang pertama yang dapet ikan di GTA 6",
-  "judul_durasi": 2.5,
-  "glitch": [2.3],
-  "speedlines": [[27.5, 38.5, "tipis"], [39.5, 41.5, "tebal"]],
+  "judul_putih": "Ngaku skill rampok luar biasa, endingnya cuma dapet 13.000 💀",
   "impact": [39.8],
-  "cam_penuh": [],
+  "cam_penuh": [[39.5, 41.5]],
+  "tutup_gaya": "mosaik",
   "tutup": [[820, 70, 640, 110, 19.5, 23.5]],
   "pratinjau_detik": [1, 30, 40],
   "thumbnail": {
@@ -486,8 +426,8 @@ Semua kotak dalam **piksel video sumber** `[x, y, lebar, tinggi]`; semua detik *
 }
 ```
 `buang`: `[[a, b], ...]` rentang yang dihapus, dalam detik **sumber** relatif awal `potong`; semua detik efek
-lain (`glitch`, `impact`, `speedlines`, `cam_penuh`, `tutup`) memakai timeline **hasil** setelah dibuang.
-`zoom`: `[[mulai, selesai, x, y, w, h], ...]` punch-in panel game (TikTok) / gambar (kotak) ke area sumber -
+lain (`impact`, `cam_penuh`, `tutup`, `zoom`) memakai timeline **hasil** setelah dibuang.
+`zoom`: `[[mulai, selesai, x, y, w, h], ...]` punch-in gambar ke area sumber -
 untuk kejadian di pinggir layar yang terpotong crop tengah (mis. pesawat jatuh di langit kanan atas). Hindari
 area cam asli di dalam kotak zoom. Lacak posisi objeknya dulu dengan crop frame per 0,5 detik.
 `tutup`: `[x, y, w, h, mulai, selesai(, "blur"|"mosaik")]` area sumber yang disensor; `"tutup_gaya"` = bawaan

@@ -3,7 +3,7 @@
 Sumber: (1) 6 klip referensi dari pengguna, semuanya klip Windah > 50K (dibedah: frame ffmpeg + transkrip Whisper
 `small` + screenshot komentar); (2) vidIQ: Shorts YouTube "#windahGTAVI" sejak 24 Nov urut views (50 hasil) +
 outlier TikTok bahasa Indonesia sejak 24 Nov, min. 50K views (25 hasil). Biaya vidIQ 10 kredit (sisa 85 dari 150,
-reset 28 Des). Menggantikan `tren-windahGTAVI-2026-12-01.md` (tetap disimpan sebagai pembanding).
+reset 28 Des). Menggantikan riset 28 Nov dan 1 Des (sudah dihapus).
 
 ## Temuan utama
 1. **Tidak satu pun dari 6 referensi bergantung pada satu teriakan.** Mesinnya:
@@ -81,7 +81,15 @@ spoiler besar). Penanda `[ULANG]` juga menandai calon yang terlewat Gemini: "mod
 - Tiap pola baru didukung 1–3 klip; data per 3 Des 2026.
 
 ## Cara riset ulang
-Sama dengan file 28 Nov (§ "Cara riset ulang"), ditambah `viewsMin: 50000` di pencarian TikTok. Cek setiap bukti
+Simpan hasilnya sebagai file baru `riset/tren-windahGTAVI-<tanggal>.md` (file lama dihapus; perbarui SKILL.md + memori).
+1. `vidiq_balance` (gratis): cek sisa kredit.
+2. `vidiq_instagram_tiktok_outlier_search` (5 kredit), `platforms: ["tiktok"]`, `descriptionLanguage: ["id"]`,
+   `resultsPerPlatform: 25`, `collapseByCreator: false`, `viewsMin: 50000`, `datePostedAfter` = 7 hari terakhir,
+   query "momen kocak Windah Basudara main GTA 6 gameplay lucu gagal sus", audienceQuery "Culture/Region:
+   Indonesia/Indonesian; Global: false; Demographics: gamers and teens 13-25 who watch Indonesian gaming streamers like Windah Basudara;".
+3. `vidiq_youtube_search` (5 kredit), query "#windahGTAVI", `type: ["video"]`, `videoDuration: "short"`,
+   `order: "viewCount"`, `regionCode: "ID"`, `limit: 50`, `publishedAfter` = 7-14 hari terakhir.
+4. Kelompokkan per pola; baca outlier bersama views total. Pola "naik" bila muncul di >= 2 klip kreator berbeda. Cek setiap bukti
 > 50K benar Windah lewat thumbnail (`curl https://i.ytimg.com/vi/<id>/hqdefault.jpg` jalan juga di sesi cloud).
 ±10 kredit. Tanya pengguna dulu sebelum memakai kredit.
 
